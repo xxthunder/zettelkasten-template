@@ -65,7 +65,13 @@ code; Minor when only the evidence that the test came first is missing.
 Does the change keep the repository's record true: the item's acceptance criteria and scope
 decisions match what was built, a decision that outlives the change and passes the
 three-part test has an ADR, and the architecture model and documents still describe the
-code? A finding is a design choice that lives only in the diff or the conversation.
+code? Where the repository keeps its requirements as needs (a root `ubproject.toml`), is
+every behaviour the change adds or alters, in a tool that has requirements, stated in a
+requirement, with the code that implements it and the test that tests it traced to that
+requirement? Whether each trace link resolves is the documentation build's job, not the
+reviewer's. A tool without requirements yet is named under *Open* with the item that
+writes them. A finding is a design choice that lives only in the diff or the conversation,
+or a behaviour of a tool with requirements that no requirement states.
 
 **Severity**: Important.
 
