@@ -20,7 +20,9 @@ No areas of its own yet besides `engineering/`. An area brings a folder, a hub, 
 
 ## Review in files
 
-A reply longer than one paragraph goes into a file for review with `criticmark-review`.
-Chat gets two sentences and the path. Throwaway review files go to `review/`, named
-`YYYY-MM-DD-<slug>.md`, and are deleted after approval. `review/` is not tracked.
+Off when a session starts. The author switches it on with "review in files" and off with
+"review in chat", in any language. While it is on, a reply longer than one paragraph goes
+into a file for review with `criticmark-review`. Chat gets two sentences and the path.
+Throwaway review files go to `review/`, named `YYYY-MM-DD-<slug>.md`, and are deleted after
+approval. `review/` is not tracked.
 -->
