@@ -206,8 +206,9 @@ and nothing else about this repository; keep it complete.
   2. a correction in the registry `engineering/repos.md`, in a table headed
      `Gate corrections` — `| Repo | Gate | Runs in |`, started with the first correction;
   3. the one derived from the repository's CI: `pypeline.yaml` gives `pypeline run`;
-     otherwise the check steps that `.github/workflows/`, `.gitea/workflows/` or the
-     `Jenkinsfile` run on a pull request, as local commands, without the CI's own setup.
+     otherwise the check steps that `.github/workflows/`, `.gitea/workflows/`,
+     `.forgejo/workflows/` or the `Jenkinsfile` run on a pull request, as local commands,
+     without the CI's own setup.
 
   The derivation runs fresh at every start of the loop; the CI stays the source, and
   nothing derived from it is stored. A wrong one the author corrects in the registry. The
