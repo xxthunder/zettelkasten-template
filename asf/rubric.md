@@ -54,11 +54,15 @@ configuration point no current need asks for, or a fact now stated in two places
 
 Does every behaviour the change adds or alters have a test that fails without the change?
 Is there evidence it was written first — the implementer's report, or the test in an
-earlier commit than the code? A finding is new behaviour with no test, or a test that
-would pass on the old code.
+earlier commit than the code? Does every test double (a simulation, fake or stub of the
+other side of an interface) hold only that side's behaviour, so that the logic under test
+lives in the unit under test? A finding is new behaviour with no test, a test that would
+pass on the old code, or product logic that sits in a test double instead of the unit
+under test: the test is green, yet the product lacks that logic.
 
-**Severity**: Important for new behaviour with no test, or a test that would pass on the old
-code; Minor when only the evidence that the test came first is missing.
+**Severity**: Important for new behaviour with no test, a test that would pass on the old
+code, or product logic in a test double; Minor when only the evidence that the test came
+first is missing.
 
 ## 6. The record stays true
 
