@@ -22,6 +22,9 @@ started in it — test-first and running the test suite before every commit incl
   container: `ssh <workspace>.devpod 'git -C /workspaces/<workspace> <args>'`. Claude Code asks
   before every `cd <path> && git …`, also in auto mode and with an allow rule, so do not put a
   `cd` in front of git.
+- **Write absolute paths in shell assignments**: `W=$HOME/dev/<repo>` or the full path, not
+  `W=~/dev/<repo>`. Claude Code asks before a command with `~` in an assignment value, also
+  in auto mode.
 - **Linear history**: never merge one branch into another; no merge commits. Update a branch by
   rebasing (`git pull --rebase`, `git rebase origin/develop`). A rebased branch that is already
   pushed goes out with `git push --force-with-lease`, after telling the author.
@@ -51,6 +54,15 @@ started in it — test-first and running the test suite before every commit incl
 - **Principles**: KISS, DRY, YAGNI, SOLID, CI and TDD hold in every repository — the simplest
   design that does the job, the test first, one source of truth, only what a current need asks
   for, CI as the gate.
+- **Write each test for one use case**: its name states the behaviour a caller sees, not the
+  line it covers. Mark the sections of its body with the comments `Arrange`, `Act` and
+  `Assert`, with one Act per test. Derive a test that closes a coverage gap from what the
+  code is for, then check that it covers the lines.
+- **Do the routine steps yourself**: run a follow-up that a skill suggests for work the
+  author asked for (a log line, a board move, a worktree cleanup) and report it. Also run a
+  local, reversible setup step yourself, such as a git setting in a clone, a repository hook
+  or `claude plugin update`. Ask first only for a step that is outward-facing, hard to undo
+  or changes a provisioned machine.
 - **Prior art first**: before designing a loop, a harness or a script, look at what the
   installed plugins and known tools already do. Build only the gap, and say why the existing
   one did not serve.
@@ -84,8 +96,9 @@ started in it — test-first and running the test suite before every commit incl
   draft first and posted after a go.
 - **Rules say what to do**: write an agent rule as the action to take; a prohibition, where
   one is needed, comes second.
-- **Separate with a colon, a semicolon, a comma or a plain hyphen** (`-`) in everything you
-  write: prose, code, the output code prints, formats and templates. The em-dash (`—`) is
+- **Separate with a colon, a semicolon, a comma, an arrow (`→`), parentheses, a plain hyphen
+  (`-`) or a new sentence** in everything you write: prose, notes, backlog items, log lines,
+  commit messages, code, the output code prints, formats and templates. The em-dash (`—`) is
   banned. Existing text keeps its em-dashes until it is edited for another reason.
 
 ## Checks
