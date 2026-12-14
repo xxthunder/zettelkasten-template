@@ -88,6 +88,10 @@ started in it — test-first and running the test suite before every commit incl
   struck; a regression becomes a new item.
 - **Name an item by its ID and its title**, read fresh from the item — the author does not
   keep IDs in mind.
+- **Link everything that has an address**: an item ID, a Jira key, a pull request, a commit,
+  a CI run, a repository, a file or a note. Write it as a Markdown link to its target: in
+  chat, pull requests, review logs, backlog items and notes. Write plain text only where no
+  address exists. Commit messages and the address of a log line keep the bare ID.
 - **Facts come from a source.** When coordinates, prices, dates or device details sit behind a
   login, ask the author for them; a value that cannot be checked stays open and marked so.
 - **Ambiguous feedback gets one question**: when a verdict on a numbered list contradicts
