@@ -32,8 +32,9 @@ Inside the worktree the work runs as a **closed loop**: a tester subagent writes
 failing tests and an implementer subagent makes them pass, for each task, reviewer
 subagents judge the diff against the general and the repository's rubric, and the loop ends only when the repository's gate is green - the
 gate it names, often `scripts/gate`, or else the one derived from its CI. The author confirms an evidence package in the pull request
-instead of reading the diff. The contract is `Closed loop` in [AGENTS.md](AGENTS.md); the
-architecture is a Structurizr workspace in
+instead of reading the diff. Where the repository takes no pull request, the package stands in
+the backlog item and the loop pushes the default branch itself. The contract is `Closed loop`
+in [AGENTS.md](AGENTS.md); the architecture is a Structurizr workspace in
 [architecture/workspace.dsl](architecture/workspace.dsl).
 
 ## What lives here

@@ -136,7 +136,7 @@ workspace "Agentic Software Forge" "The closed engineering loop, with the Kasten
             include *
         }
 
-        dynamic asf "Loop" "One item, from the author's request to the merge. A stop can come at any step: see the Stop edge in Containers." {
+        dynamic asf "Loop" "One item, from the author's request to the merge of its pull request. Where the repository takes no pull request, the Coding Agent pushes the default branch itself after the gate. A stop can come at any step: see the Stop edge in Containers." {
             author -> asf.codingAgent "Start the loop for an item"
             asf.codingAgent -> asf.kasten "Reads contracts, registry, general rubric"
             asf.codingAgent -> asf.checkout "Finds the gate and rubric"

@@ -220,9 +220,9 @@ and nothing else about this repository; keep it complete.
   it at every start with the checks its CI runs or reports on a pull request, coverage
   services included. Write each check the gate does not run into the plan, and run it
   locally where that is possible, so the fix rounds see it. Name each one under *Open* in
-  the evidence package, with its result on the pull request. A check that a script can
-  decide belongs in the repository's gate, not in a rubric: write it into a backlog item
-  of that repository.
+  the evidence package, with its result on the pull request, or as not run where there is
+  none. A check that a script can decide belongs in the repository's gate, not in a rubric:
+  write it into a backlog item of that repository.
 - **Rubric**: the general [rubric.md](rubric.md) here, which holds for every repository,
   and the repository's own, for what only its changes need: the one its `Closed loop`
   section names, else `docs/rubric.md`, else its `CONTRIBUTING.md`. Both are handed to the
@@ -232,8 +232,9 @@ and nothing else about this repository; keep it complete.
   rubric, not into a repository's.
 - **Where a repository says so**: its `AGENTS.md` — or `CLAUDE.md` where it has no
   `AGENTS.md` — may name its gate, its rubric and where the gate runs in a section headed
-  `Closed loop`. A repository that has none is not asked for one: the loop takes part in
-  other people's repositories as they are.
+  `Closed loop`, and how its code lands in a section headed `Integration`. A repository that
+  has none is not asked for one: the loop takes part in other people's repositories as they
+  are.
 - **In a Kasten, only code work**: an item that changes a script or other code, in `asf/`
   or elsewhere, goes through the loop. Text in `asf/` (conventions, contracts, templates),
   notes, log lines, board cards and memories go straight to `develop`, without a gate and
@@ -244,14 +245,44 @@ and nothing else about this repository; keep it complete.
   ends on a model's judgment.
 - **The end**: the loop ends when the gate exits 0 after the final review, or, where the
   CI is the gate, when the pull request's CI checks are green; never on a reviewer's
-  approval alone. A red gate sends the work into a fix round, at most two; a gate still red
-  after them is the author's decision. Where the loop cannot decide alone, it stops and asks
-  the author, for example on a red gate after the fix rounds, a dispute the exchanges did
-  not settle, a question of scope, or a pull request it cannot open; the skill names every
-  stop.
-- **Evidence package**: the body of the pull request. Write it for a reader who did not
-  follow the loop: what changes, how it was tested, what is left. Its sections, in this
-  order:
+  approval alone. Without a pull request it ends when the fast-forward is pushed after a
+  green gate (**Integration**). A red gate sends the work into a fix round, at most two; a
+  gate still red after them is the author's decision. Where the loop cannot decide alone, it
+  stops and asks the author, for example on a red gate after the fix rounds, a dispute the exchanges did
+  not settle, a question of scope, a pull request it cannot open, or a push it cannot make;
+  the skill names every other stop.
+- **Integration**: how a change reaches the default branch. The way is a pull request, unless
+  the repository names the other one: a section headed `Integration` of its `AGENTS.md`, or of
+  its `CLAUDE.md` where it has no `AGENTS.md`, says that code gets there by a fast-forward
+  without a pull request. Read the section as the default branch has it. A fast-forward that
+  is only the merge method of a pull request does not count. Open a pull request where the
+  section is missing or unclear, and where the CI is the gate. Otherwise open none, and do
+  this after the green gate:
+  1. Fold the branch. Then fetch, and rebase it onto the default branch. Keep this order: the
+     fold finds its targets by commit IDs, and a rebase changes them.
+  2. Resolve a conflict yourself, so that both sides keep their meaning. A conflict that
+     raises a question of scope is a stop.
+  3. Run the gate. A red gate is a red gate like any other, with the same count of fix rounds.
+     A fix commit names the unit's commit as it is after the rebase. Check the fix against the
+     tester's ranges as recorded: they stay valid after the fold and the rebase. Fold again
+     after the fix.
+  4. Commit the evidence package, or update it when it is there. Run the gate again.
+  5. On green, push the head of the branch to the default branch, without force. Do not push
+     the feature branch. When the push is rejected because the default branch moved, fetch,
+     rebase again and continue at step 2. When it is refused for any other reason, stop: keep
+     the branch and give the author the exact push command.
+  6. Write the review log and record the end of the run. Then do the steps the section names
+     for after the push.
+- **Evidence package**: the body of the pull request, or a section of the item where there
+  is none. Write it for a reader who did not follow the loop: what changes, how it was
+  tested, what is left.
+
+  Without a pull request the package is a section headed `Evidence` at the end of the backlog
+  item, its sections one heading level deeper. *Tests* holds the gate run after the rebase.
+  *What changes* names each conflict of the rebase and how the loop resolved it. *Your steps*
+  holds the UAT on the default branch, then closing the item.
+
+  Its sections, in this order:
   - **Item**: the item's ID, title and link.
   - **What changes**: the change as a whole, in a few sentences. Put a breaking change on a
     line of its own. List no commits: the commits carry the details.
@@ -261,10 +292,10 @@ and nothing else about this repository; keep it complete.
     loop found it. Below the table, add at most a few sentences for what the table cannot
     say, for example why a check runs only on CI.
   - **Measurements**: optional: eval runs, trigger runs, costs.
-  - **Your steps**: what only the author can do, as exact commands, in this order: the UAT
-    on the pull request's branch when the loop did not run it (a run against real hosts or
-    the author's own machine), then the merge once the UAT holds, then closing the item.
-    Put results into *Tests*, not here.
+  - **Your steps**: what only the author can do, as exact commands, in this order when there
+    is a pull request: the UAT on the pull request's branch when the loop did not run it (a
+    run against real hosts or the author's own machine), then the merge once the UAT holds,
+    then closing the item. Put results into *Tests*, not here.
   - **Open**: what is not done, each with its follow-up item.
 - **Review log**: the findings of each review round and how each was resolved, the number of
   rounds, each dispute and how it ended, each ruling made on the author's behalf, and the
