@@ -8,8 +8,10 @@ rules are the same everywhere.
 ## Four pillars
 
 - **Kasten structure** — this folder. A backlog per repo, a log across repos, a board of
-  what comes next and what is in progress, learnings, and the agent's memory, each with its contract in
-  [AGENTS.md](AGENTS.md) and its rules in [CONVENTIONS.md](CONVENTIONS.md).
+  what comes next and what is in progress, and learnings. The backlog, log, board and
+  learnings have their contract in [AGENTS.md](AGENTS.md). The rule for the agent's memory
+  stands in [claude/CLAUDE.md](claude/CLAUDE.md), because it holds in every repository.
+  The rules for the notes stand in [CONVENTIONS.md](CONVENTIONS.md).
 - **Agentic skills** — the Claude Code skills that work this structure:
   [xxthunder-agentic-skills](https://github.com/xxthunder/xxthunder-agentic-skills)
   (`backlog-ops`, `logbook`, `learnings`, `next`, `commit-helper`, `design-record`, …).

@@ -16,8 +16,9 @@
         gets the shared plugins, marketplaces, the entries of the template's
         permissions.allow, permissions.deny, autoMode.allow and
         autoMode.environment that it lacks (appended; its own entries stay in
-        place) and the logbook, learnings and board
-        variables for this Kasten and the repo-rules hook of this Kasten's
+        place) and the logbook, learnings and board variables and the auto memory
+        directory for this Kasten, so every session on the machine uses its memory/,
+        whatever repository it starts in, and the repo-rules hook of this Kasten's
         asf/claude/hooks/, in place of one another Kasten put in, takes the proxy
         variables from setup's own environment — removing those the environment no
         longer has — and loses the Ansible hook and deny rules an earlier setup put
@@ -25,17 +26,19 @@
         it is; the workflow's git settings go into the global config;
         ~/.zshrc sources this Kasten's asf/shell/asf.zsh, in place of a line another
         checkout put in, except on Windows, where no shell is set up; the process-inbox
-        skill is linked into the Kasten's .claude/skills/,
-        or copied where the system allows no symlink, as on Windows without the
-        privilege, and a copy an earlier setup made is replaced; auto memory is
-        pointed at the Kasten's memory/ in .claude/settings.local.json, which is
-        ignored, because the path differs per machine (other keys in that file
-        stay); it adds that file to the Kasten's .gitignore once, where an older
-        Kasten lacks the line, so that `update` does not commit it. A file it
-        replaces is kept as <name>.bak-<timestamp>, and it says so. Running it
-        again changes nothing. The repo-rules hook runs with python3, or with
-        python where the PATH has no python3 or, on Windows, only the Microsoft
-        Store stub of it. Paths it writes into ~/.claude use forward slashes.
+        skill is linked into the Kasten's .claude/skills/, or copied where the system
+        allows no symlink, as on Windows without the privilege, and a copy an earlier
+        setup made is replaced. Setup removes autoMemoryDirectory from the Kasten's own
+        .claude/settings.local.json and .claude/settings.json, where it would win over
+        the user settings (other keys stay). Memories in Claude Code's default folders
+        under ~/.claude/projects/ stay on disk but are no longer loaded. Setup adds
+        .claude/settings.local.json to the Kasten's .gitignore once, where an older
+        Kasten lacks the line. The file is per machine. Claude Code keeps its own
+        permissions in it, so `update` must not commit it. A file setup replaces is kept
+        as <name>.bak-<timestamp>, and it says so. Running it again changes nothing. The
+        repo-rules hook runs with python3, or with python where the PATH has no python3
+        or, on Windows, only the Microsoft Store stub of it. The paths in CLAUDE.md and
+        in the hook command use forward slashes.
         Text is read and written as UTF-8 with LF line ends.
 
     kasten.py update <kasten>
@@ -300,6 +303,7 @@ def merge_settings(current: dict, shared: dict, kasten: Path, remote: str | None
             environment[name] = environ[name]
         else:
             environment.pop(name, None)
+    merged["autoMemoryDirectory"] = str(kasten / "memory")
     return merged
 
 
@@ -396,24 +400,27 @@ def ignore_local_settings(kasten: Path) -> None:
     if text and not text.endswith("\n"):
         text += "\n"
     separator = "\n" if text else ""
-    write(path, f"{text}{separator}# Written by asf/scripts/kasten.py setup, per machine\n"
+    write(path, f"{text}{separator}# Claude Code's own settings, per machine\n"
                 f"{LOCAL_SETTINGS}\n")
 
 
-def point_memory(kasten: Path) -> None:
-    """Point Claude Code's auto memory at <kasten>/memory, in the machine-local settings.
+def drop_kasten_memory(kasten: Path) -> None:
+    """Remove autoMemoryDirectory from the Kasten's .claude/settings.local.json and settings.json.
 
-    The path is absolute and differs per machine, so it goes into the ignored
-    .claude/settings.local.json. Every other key in that file stays.
+    The Kasten's own settings win over the user settings, so a value there would hide
+    the one in ~/.claude/settings.json. An earlier setup wrote the local one, an older
+    template committed the shared one. A file is written only when the key is there;
+    every other key and the file itself stay, and none is created.
     """
-    path = kasten / LOCAL_SETTINGS
-    current = json.loads(read(path)) if path.is_file() else {}
-    memory = str(kasten / "memory")
-    if current.get("autoMemoryDirectory") == memory:
-        return
-    current["autoMemoryDirectory"] = memory
-    path.parent.mkdir(parents=True, exist_ok=True)
-    write(path, json.dumps(current, indent=2, ensure_ascii=False) + "\n")
+    for name in (LOCAL_SETTINGS, ".claude/settings.json"):
+        path = kasten / name
+        if not path.is_file():
+            continue
+        current = json.loads(read(path))
+        if "autoMemoryDirectory" not in current:
+            continue
+        del current["autoMemoryDirectory"]
+        write(path, json.dumps(current, indent=2, ensure_ascii=False) + "\n")
 
 
 def setup(kasten: Path) -> None:
@@ -459,7 +466,7 @@ def setup(kasten: Path) -> None:
     if not WINDOWS:
         hook_zsh(home / ".zshrc", f"source {kasten}/asf/shell/asf.zsh")
 
-    point_memory(kasten)
+    drop_kasten_memory(kasten)
 
     for skill in sorted((kasten / "asf" / "skills").iterdir()):
         link(kasten / ".claude" / "skills" / skill.name, Path("../../asf/skills") / skill.name)

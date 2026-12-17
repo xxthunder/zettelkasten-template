@@ -299,9 +299,6 @@ A table of all notes with date and a short description. New entries go on top.
   never by you
 - Always follow the conventions in `asf/CONVENTIONS.md` and the Kasten's own
   `CONVENTIONS.md`
-- **Auto-memory lives in `memory/`**: treat a memory like a note — after writing, changing
-  or deleting one, stage exactly those paths plus `memory/MEMORY.md`, commit and push right
-  away. Memories are English
 - Prefer asking questions over making statements
 - When suggesting links, explain *why* the connection matters
 - Keep your responses concise — this is a thinking tool, not a chat

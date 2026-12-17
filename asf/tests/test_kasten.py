@@ -84,22 +84,73 @@ def test_new_commits_no_memory_path(template, tmp_path, env):
         assert "autoMemoryDirectory" not in json.loads(committed.read_text(encoding="utf-8"))
 
 
-def test_setup_points_auto_memory_at_its_own_memory_locally(template, tmp_path, env):
+def test_setup_points_the_auto_memory_of_every_session_at_the_kasten(template, tmp_path, env, home):
+    # Arrange
+    # Act
     target = make(template, tmp_path, env)
-    local = json.loads((target / ".claude" / "settings.local.json").read_text(encoding="utf-8"))
-    assert local["autoMemoryDirectory"] == str(target / "memory")
-    assert git("status", "--porcelain", cwd=target, env=env) == ""
+    # Assert
+    assert settings(home)["autoMemoryDirectory"] == str(target / "memory")
 
 
-def test_setup_keeps_other_local_settings(template, tmp_path, env):
+def test_setup_from_a_second_kasten_takes_the_auto_memory_over(template, tmp_path, env, home):
+    # Arrange
+    write_user_settings(home, {"theme": "dark", "autoMemoryDirectory": str(tmp_path / "old-kasten" / "memory")})
+    # Act
+    target = make(template, tmp_path, env)
+    # Assert
+    s = settings(home)
+    assert s["autoMemoryDirectory"] == str(target / "memory")
+    assert s["theme"] == "dark"
+
+
+@pytest.mark.parametrize("name", ["settings.local.json", "settings.json"])
+def test_setup_removes_the_auto_memory_from_the_kastens_own_settings_and_keeps_the_rest(template, tmp_path, env, name):
+    # Arrange
+    target = make(template, tmp_path, env)
+    path = target / ".claude" / name
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps({"permissions": {"allow": ["Bash(ls)"]}, "autoMemoryDirectory": "/somewhere/else/memory"}),
+                    encoding="utf-8", newline="\n")
+    # Act
+    result = kasten(target, "setup", cwd=target, env=env)
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert json.loads(path.read_text(encoding="utf-8")) == {"permissions": {"allow": ["Bash(ls)"]}}
+
+
+def test_setup_creates_no_local_settings(template, tmp_path, env):
+    # Arrange
+    # Act
+    target = make(template, tmp_path, env)
+    # Assert
+    assert not (target / ".claude" / "settings.local.json").exists()
+
+
+def test_setup_keeps_local_settings_that_held_only_the_auto_memory(template, tmp_path, env):
+    # Arrange
     target = make(template, tmp_path, env)
     path = target / ".claude" / "settings.local.json"
-    path.write_text(json.dumps({"permissions": {"allow": ["Bash(ls)"]}}), encoding="utf-8", newline="\n")
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps({"autoMemoryDirectory": str(target / "memory")}), encoding="utf-8", newline="\n")
+    # Act
     result = kasten(target, "setup", cwd=target, env=env)
+    # Assert
     assert result.returncode == 0, result.stderr
-    local = json.loads(path.read_text(encoding="utf-8"))
-    assert local["permissions"] == {"allow": ["Bash(ls)"]}
-    assert local["autoMemoryDirectory"] == str(target / "memory")
+    assert path.exists()
+    assert json.loads(path.read_text(encoding="utf-8")) == {}
+
+
+def test_setup_leaves_local_settings_without_the_auto_memory_byte_for_byte_the_same(template, tmp_path, env):
+    # Arrange
+    target = make(template, tmp_path, env)
+    path = target / ".claude" / "settings.local.json"
+    path.parent.mkdir(exist_ok=True)
+    path.write_bytes(b'{"permissions": {"allow": ["Bash(ls)"]}}')
+    # Act
+    result = kasten(target, "setup", cwd=target, env=env)
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert path.read_bytes() == b'{"permissions": {"allow": ["Bash(ls)"]}}'
 
 
 def test_the_seed_ignores_local_settings(template):
@@ -1216,7 +1267,8 @@ def test_setup_adds_the_local_settings_to_gitignore_once(template, tmp_path, env
     assert lines.count(LOCAL_SETTINGS) == 1
 
 
-def test_update_does_not_commit_the_local_settings_of_an_older_kasten(template, tmp_path, env):
+def test_update_ignores_the_local_settings_in_an_older_kasten(template, tmp_path, env):
+    # Arrange
     target = make(template, tmp_path, env)
     ignore = target / ".gitignore"
     lines = ignore.read_text(encoding="utf-8").splitlines()
@@ -1228,16 +1280,36 @@ def test_update_does_not_commit_the_local_settings_of_an_older_kasten(template, 
             continue
         kept.append(line)
     ignore.write_text("\n".join(kept) + "\n", encoding="utf-8", newline="\n")
-    (target / LOCAL_SETTINGS).unlink()
+    (target / LOCAL_SETTINGS).unlink(missing_ok=True)
     commit(target, env, "older kasten")
-    assert LOCAL_SETTINGS not in git("ls-files", cwd=target, env=env).splitlines()
     (template / "asf" / "NEW.md").write_text("new\n", encoding="utf-8", newline="\n")
     commit(template, env)
+    # Act
     result = update(template, target, tmp_path, env)
+    # Assert
     assert result.returncode == 0, result.stderr
-    tracked = git("ls-files", cwd=target, env=env).splitlines()
-    assert LOCAL_SETTINGS not in tracked
+    (target / LOCAL_SETTINGS).parent.mkdir(exist_ok=True)
+    (target / LOCAL_SETTINGS).write_text("{}", encoding="utf-8", newline="\n")
+    assert git("status", "--porcelain", cwd=target, env=env) == ""
     assert LOCAL_SETTINGS in ignore.read_text(encoding="utf-8").splitlines()
+
+
+def test_update_commits_the_removal_of_the_auto_memory_an_older_kasten_tracked(template, tmp_path, env):
+    # Arrange
+    target = make(template, tmp_path, env)
+    path = target / ".claude" / "settings.json"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps({"permissions": {"allow": ["Bash(ls)"]}, "autoMemoryDirectory": "/home/other/kasten/memory"}),
+                    encoding="utf-8", newline="\n")
+    commit(target, env, "older kasten")
+    (template / "asf" / "NEW.md").write_text("new\n", encoding="utf-8", newline="\n")
+    commit(template, env)
+    # Act
+    result = update(template, target, tmp_path, env)
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert json.loads(path.read_text(encoding="utf-8")) == {"permissions": {"allow": ["Bash(ls)"]}}
+    assert git("status", "--porcelain", cwd=target, env=env) == ""
 
 
 def test_generated_paths_use_forward_slashes(template, tmp_path, env, home):

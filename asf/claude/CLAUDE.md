@@ -49,6 +49,13 @@ started in it — test-first and running the test suite before every commit incl
   package of the `Closed loop` contract in `asf/AGENTS.md`. A repository whose `AGENTS.md` names
   another way — such as a fast-forward merge without one — goes that way.
 
+## Auto memory
+
+All sessions on a machine share one auto memory: the `memory/` folder of the author's
+Kasten, whatever repository a session starts in. Treat a memory like a note. After writing,
+changing or deleting one, stage exactly those paths plus `MEMORY.md`. Commit and push them
+right away. Run git as `git -C <memory folder>`. Memories are English.
+
 ## Working with the author
 
 - **Principles**: KISS, DRY, YAGNI, SOLID, CI and TDD hold in every repository — the simplest
