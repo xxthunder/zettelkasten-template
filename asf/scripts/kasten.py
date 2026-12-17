@@ -23,8 +23,9 @@
         longer has — and loses the Ansible hook and deny rules an earlier setup put
         in, with the hook's link in ~/.claude/hooks/ — every other setting stays as
         it is; the workflow's git settings go into the global config;
-        ~/.zshrc sources asf/shell/asf.zsh, except on Windows, where no shell is
-        set up; the process-inbox skill is linked into the Kasten's .claude/skills/,
+        ~/.zshrc sources this Kasten's asf/shell/asf.zsh, in place of a line another
+        checkout put in, except on Windows, where no shell is set up; the process-inbox
+        skill is linked into the Kasten's .claude/skills/,
         or copied where the system allows no symlink, as on Windows without the
         privilege, and a copy an earlier setup made is replaced; auto memory is
         pointed at the Kasten's memory/ in .claude/settings.local.json, which is
@@ -123,6 +124,32 @@ def write_if_changed(path: Path, text: str) -> None:
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     write(path, text)
+
+
+ZSH_LINE = re.compile(r"source [^\s'\"]+/asf/shell/asf\.zsh")
+
+
+def hook_zsh(zshrc: Path, line: str) -> None:
+    """Make line the one asf.zsh line of zshrc: the first one is replaced, later ones go."""
+    existing = read(zshrc) if zshrc.is_file() else ""
+    lines = []
+    found = False
+    for old in existing.splitlines():
+        if old != line and not ZSH_LINE.fullmatch(old):
+            lines.append(old)
+        elif not found:
+            found = True
+            lines.append(line)
+            if old != line:
+                print(f'Replaced "{old}" in {zshrc}')
+        else:
+            print(f'Removed "{old}" from {zshrc}')
+    if not found:
+        lines.append(line)
+    text = "\n".join(lines) + "\n"
+    if found and "\n".join(existing.splitlines()) == "\n".join(lines):
+        return
+    write_if_changed(zshrc, text)
 
 
 def back_up(path: Path) -> Path:
@@ -430,12 +457,7 @@ def setup(kasten: Path) -> None:
 
     # Windows has no zsh; there the claude and uv installers put themselves on the PATH.
     if not WINDOWS:
-        zshrc = home / ".zshrc"
-        line = f"source {kasten}/asf/shell/asf.zsh"
-        existing = read(zshrc) if zshrc.is_file() else ""
-        if line not in existing.splitlines():
-            separator = "" if not existing or existing.endswith("\n") else "\n"
-            write_if_changed(zshrc, f"{existing}{separator}{line}\n")
+        hook_zsh(home / ".zshrc", f"source {kasten}/asf/shell/asf.zsh")
 
     point_memory(kasten)
 

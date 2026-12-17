@@ -546,6 +546,121 @@ def test_setup_hooks_the_zsh_fragment_in_once(template, tmp_path, env, home):
     assert (target / "asf" / "shell" / "asf.zsh").is_file()
 
 
+ZSH_ONLY = pytest.mark.skipif(WINDOWS, reason="the zsh fragment is hooked in on Linux and macOS only (ZKK-023)")
+
+
+def zsh_line(path: Path | str) -> str:
+    return f"source {path}/asf/shell/asf.zsh"
+
+
+def write_zshrc(home: Path, text: str) -> None:
+    (home / ".zshrc").write_text(text, encoding="utf-8", newline="\n")
+
+
+@ZSH_ONLY
+def test_setup_in_a_second_checkout_leaves_only_its_zsh_line(template, tmp_path, env, home):
+    # Arrange
+    a = make(template, tmp_path, env)
+    b = tmp_path / "notes-b"
+    git("clone", "-q", str(a), str(b), cwd=tmp_path, env=env)
+    # Act
+    kasten(b, "setup", cwd=b, env=env)
+    # Assert
+    lines = (home / ".zshrc").read_text(encoding="utf-8").splitlines()
+    assert lines.count(zsh_line(b)) == 1
+    assert zsh_line(a) not in lines
+
+
+@ZSH_ONLY
+def test_setup_in_a_second_checkout_puts_its_zsh_line_in_place_of_the_first(template, tmp_path, env, home):
+    # Arrange
+    write_zshrc(home, "# top\n")
+    a = make(template, tmp_path, env)
+    with (home / ".zshrc").open("a", encoding="utf-8", newline="\n") as f:
+        f.write("# bottom\n")
+    b = tmp_path / "notes-b"
+    git("clone", "-q", str(a), str(b), cwd=tmp_path, env=env)
+    # Act
+    kasten(b, "setup", cwd=b, env=env)
+    # Assert
+    assert (home / ".zshrc").read_text(encoding="utf-8").splitlines() == ["# top", zsh_line(b), "# bottom"]
+
+
+@ZSH_ONLY
+def test_setup_run_again_in_the_same_checkout_leaves_zshrc_byte_for_byte_the_same(template, tmp_path, env, home):
+    # Arrange
+    a = make(template, tmp_path, env)
+    b = tmp_path / "notes-b"
+    git("clone", "-q", str(a), str(b), cwd=tmp_path, env=env)
+    kasten(b, "setup", cwd=b, env=env)
+    before = (home / ".zshrc").read_bytes()
+    # Act
+    result = kasten(b, "setup", cwd=b, env=env)
+    # Assert
+    assert (home / ".zshrc").read_bytes() == before
+    assert ".zshrc" not in result.stdout
+
+
+@ZSH_ONLY
+def test_setup_keeps_asf_zsh_lines_in_another_form(template, tmp_path, env, home):
+    # Arrange
+    others = [
+        "  source /x/asf/shell/asf.zsh",
+        "# source /y/asf/shell/asf.zsh",
+        ". /z/asf/shell/asf.zsh",
+        'source "/q/asf/shell/asf.zsh"',
+    ]
+    write_zshrc(home, "\n".join(others) + "\n")
+    # Act
+    target = make(template, tmp_path, env)
+    # Assert
+    assert (home / ".zshrc").read_text(encoding="utf-8").splitlines() == [*others, zsh_line(target)]
+
+
+@ZSH_ONLY
+def test_setup_puts_its_zsh_line_in_place_of_the_first_of_several_and_drops_the_rest(template, tmp_path, env, home):
+    # Arrange
+    write_zshrc(home, "source /a/asf/shell/asf.zsh\n# mid\nsource /c/asf/shell/asf.zsh\n")
+    # Act
+    target = make(template, tmp_path, env)
+    # Assert
+    assert (home / ".zshrc").read_text(encoding="utf-8").splitlines() == [zsh_line(target), "# mid"]
+
+
+@ZSH_ONLY
+def test_setup_names_the_zsh_line_it_replaced(template, tmp_path, env, home):
+    # Arrange
+    write_zshrc(home, "source /old/asf/shell/asf.zsh\n")
+    # Act
+    result = kasten(template, "new", str(tmp_path / "notes"), cwd=tmp_path, env=env)
+    # Assert
+    assert result.returncode == 0, result.stderr
+    assert "source /old/asf/shell/asf.zsh" in result.stdout
+
+
+@ZSH_ONLY
+def test_setup_replaces_a_last_zsh_line_without_a_newline(template, tmp_path, env, home):
+    # Arrange
+    write_zshrc(home, "x\nsource /a/asf/shell/asf.zsh")
+    # Act
+    target = make(template, tmp_path, env)
+    # Assert
+    assert (home / ".zshrc").read_text(encoding="utf-8") == f"x\n{zsh_line(target)}\n"
+
+
+@ZSH_ONLY
+def test_setup_run_again_with_a_space_in_the_kasten_path_keeps_one_zsh_line(template, tmp_path, env, home):
+    # Arrange
+    a = make(template, tmp_path, env)
+    b = tmp_path / "my notes"
+    git("clone", "-q", str(a), str(b), cwd=tmp_path, env=env)
+    kasten(b, "setup", cwd=b, env=env)
+    # Act
+    kasten(b, "setup", cwd=b, env=env)
+    # Assert
+    assert (home / ".zshrc").read_text(encoding="utf-8").splitlines().count(zsh_line(b)) == 1
+
+
 def test_setup_links_the_process_inbox_skill(template, tmp_path, env):
     target = make(template, tmp_path, env)
     link = target / ".claude" / "skills" / "process-inbox"
