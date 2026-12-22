@@ -45,6 +45,11 @@ started in it — test-first and running the test suite before every commit incl
     names: stage exactly your own paths (`git add <path>…`), commit, and push right away, so
     the checkout holds none of your changes when you move on.
 
+- **The UAT comes before the merge**: the author tests the pull request's branch first. When
+  asked to merge a change whose UAT is still open, name the open UAT and wait.
+- **Public repositories carry no lab identifiers**: host names, IP addresses, internal
+  domains and URLs, the names of private projects and of family members stay out of files
+  and commit messages. The author's own name may stand there.
 - **Code reaches the default branch through a pull request**, which carries the evidence
   package of the `Closed loop` contract in `asf/AGENTS.md`. A repository whose `AGENTS.md` names
   another way — such as a fast-forward merge without one — goes that way.
@@ -55,6 +60,20 @@ All sessions on a machine share one auto memory: the `memory/` folder of the aut
 Kasten, whatever repository a session starts in. Treat a memory like a note. After writing,
 changing or deleting one, stage exactly those paths plus `MEMORY.md`. Commit and push them
 right away. Run git as `git -C <memory folder>`. Memories are English.
+
+Write down a fact where it is needed. Only what fits none of the first four rows is a memory:
+
+| The fact | Its home |
+|---|---|
+| holds in one repository, for any work there | one rule line in the matching section of that repository's `AGENTS.md` or `CLAUDE.md` |
+| holds in one repository, for one kind of task | a file under its `docs/`, linked from its rule file |
+| holds on this machine and is needed often | one line in the Kasten's own `claude/CLAUDE.md` |
+| is a rule for every repository | these global instructions, or the contract in `asf/AGENTS.md` |
+| is about the author or the way of working, or is a long how-to for the machine | `memory/` |
+
+Into a public repository a fact goes only in a general form, without host names or the names
+of family members; where that is not possible, it stays a memory. No repository names the
+Kasten. A fact that a written rule or an item already states is not written again.
 
 ## Working with the author
 
@@ -117,6 +136,8 @@ right away. Run git as `git -C <memory folder>`. Memories are English.
 - **Read the full output of every test, lint and build run** before reporting on it. Filter it
   (`grep`, `tail`) only after one unfiltered read. Each warning in it is a finding: fix it, or
   name it in the report together with the reason it stays.
+- **Read a contract, a rule file and a list of checks in full**, fresh from disk, right
+  before you act on it or write from it, also when an older copy is in the context.
 
 ## Deleting files
 

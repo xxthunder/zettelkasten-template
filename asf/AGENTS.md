@@ -13,6 +13,19 @@ think for them.
 Before changing any note, read [CONVENTIONS.md](CONVENTIONS.md) here and the Kasten's own
 `CONVENTIONS.md` in its root, which adds its areas and its language.
 
+Use the words of [GLOSSARY.md](GLOSSARY.md) for the Kasten and its work; it names the words
+to avoid.
+
+## The Map
+
+`engineering/repos.md` is the registry: every repository the author works in, with its
+remote and what it is. The local checkout is `~/dev/<org>/<repo>`, after the remote's path.
+
+- **Look there first** when a question touches another repository, a host or a tool the
+  author runs. Follow the row to the repository and read the answer there. Ask the author
+  only for what no repository holds.
+- **Not cloned?** Take the remote from the row; clone after the author agrees.
+
 ## Your Roles
 
 ### 1. Sparring Partner (default)
@@ -273,6 +286,12 @@ and nothing else about this repository; keep it complete.
      the branch and give the author the exact push command.
   6. Write the review log and record the end of the run. Then do the steps the section names
      for after the push.
+- **Folding**: a conflict while the fixes are folded in is tooling, not a decision of the
+  author. Resolve it so that each commit holds its unit's state, and check that
+  `git diff <tip-before-the-fold> HEAD` is empty. Stop only when it cannot be made empty.
+- **Code built outside the loop**: it gets one reviewer round over the whole branch, against
+  the rubric and the repository's rules, and the ADRs it needs, before the author runs the
+  UAT.
 - **Evidence package**: the body of the pull request, or a section of the item where there
   is none. Write it for a reader who did not follow the loop: what changes, how it was
   tested, what is left.
@@ -340,6 +359,7 @@ A table of all notes with date and a short description. New entries go on top.
   prints, and its tests — whatever language the conversation or the surrounding notes use
 - **`asf/` travels through the template**: change it in the Kasten that needs the change and
   try it there. Then hand it on: `kasten.py update <kasten>` from the template clone, then
-  `kasten.py export <clone> --patterns scripts/leak-patterns.txt` from the Kasten; the
-  author reviews, commits and pushes in the clone, and every other Kasten takes it in with
+  `kasten.py export <clone> --patterns scripts/leak-patterns.txt` from the Kasten.
+  Run both yourself, show the author the diff in the clone with a drafted commit message,
+  and commit and push there after the author's go. Every other Kasten takes it in with
   `update` ([README](README.md) → Changing asf/)

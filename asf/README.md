@@ -111,5 +111,6 @@ others. Each Kasten records in `.asf-base` the template commit its `asf/` last m
 2. **Hand on**: from the Kasten,
    `python3 asf/scripts/kasten.py export <clone> --patterns scripts/leak-patterns.txt`. It
    refuses while the clone is not on the base, and stops when a pattern from the Kasten's own
-   `scripts/leak-patterns.txt` matches. Review, commit and push in the clone.
+   `scripts/leak-patterns.txt` matches. The agent shows the diff in the clone, and commits and pushes it
+   after the author's go.
 3. **Everywhere else**: `update`, as in step 1.
