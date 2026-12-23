@@ -70,8 +70,8 @@ Kasten goes into its own files in its root — its own `AGENTS.md` imports
   installs the plugins
 - `shell/asf.zsh` — `PATH` for `claude` and `uv`, and `claude-tmux`; `setup` sources it from
   `~/.zshrc`
-- `skills/` — the Kasten's own skills (`process-inbox`); `setup` links them into
-  `.claude/skills/`
+- `skills/` — the Kasten's own skills (`process-inbox`, `up-to-date`); `setup` links them
+  into `.claude/skills/`
 - `seed/` — the files a new Kasten starts with; afterwards they are the Kasten's own
 
 ## Requirements

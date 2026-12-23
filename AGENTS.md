@@ -39,8 +39,11 @@ Three things are done here.
    changes; then ask the author to commit or stash first.
 3. When it reports conflicts, show the author each named file in the Kasten, resolve the
    markers with them, commit in the Kasten, and run `update` again.
-4. Show the commit it made (`git -C <kasten> show --stat`), and push it after the author
-   agrees.
+4. Show the commit it made (`git -C <kasten> show --stat`). Push it when the update had no
+   conflicts and the commit is the only one not pushed yet; otherwise ask the author first.
+
+In a session that starts in the Kasten, the skill `up-to-date` does this and updates the
+plugins too.
 
 ## "Hand on a change from my Zettelkasten"
 
