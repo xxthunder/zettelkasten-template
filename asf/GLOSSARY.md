@@ -43,6 +43,10 @@ _Avoid_: repo list, pointers
 A unit of work in a repository's backlog, also its design record.
 _Avoid_: issue, ticket, story
 
+**Ready**:
+The state of an item that is refined and approved by the author, and not yet started.
+_Avoid_: ready to rock, groomed, triaged
+
 **Board**:
 The author's ordered view of what comes next and what is in progress, across repositories.
 _Avoid_: kanban, queue, todo list
