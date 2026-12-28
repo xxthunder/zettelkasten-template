@@ -50,9 +50,13 @@ started in it — test-first and running the test suite before every commit incl
 - **Public repositories carry no lab identifiers**: host names, IP addresses, internal
   domains and URLs, the names of private projects and of family members stay out of files
   and commit messages. The author's own name may stand there.
-- **Code reaches the default branch through a pull request**, which carries the evidence
-  package of the `Closed loop` contract in `asf/AGENTS.md`. A repository whose `AGENTS.md` names
-  another way — such as a fast-forward merge without one — goes that way.
+- **Code reaches the default branch through a pull request.** A repository whose `AGENTS.md`
+  names another way, such as a fast-forward without one, goes that way.
+- **Every landed item carries its evidence package**, whichever skill or session built it
+  (`closed-loop`, `implement`, by hand): as the body of the pull request, or without one as the
+  section `Evidence` at the end of the backlog item, pushed together with the code. Read
+  `Evidence package` in the `Closed loop` contract of `asf/AGENTS.md` before you write it. Work
+  without it is not finished: do not report it as landed.
 
 ## Auto memory
 
