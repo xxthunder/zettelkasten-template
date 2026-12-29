@@ -40,8 +40,21 @@ The list of repositories a Kasten points into: each one's name, remote and item 
 _Avoid_: repo list, pointers
 
 **Item**:
-A unit of work in a repository's backlog, also its design record.
-_Avoid_: issue, ticket, story
+A unit of work in a repository's backlog, also its design record: an epic or a story.
+_Avoid_: issue, ticket
+
+**Epic**:
+An item too big for one run of the closed loop. It consists of stories and is never built itself.
+_Avoid_: feature, project
+
+**Story**:
+An item that is built and delivered as a whole and accepted with one UAT. It belongs to at most
+one epic.
+_Avoid_: substory
+
+**Task**:
+A step inside a story, with tests of its own. It is not an item and is not delivered alone.
+_Avoid_: subtask, ticket
 
 **Ready**:
 The state of an item that is refined and approved by the author, and not yet started.
@@ -53,7 +66,7 @@ _Avoid_: kanban, queue, todo list
 
 **Card**:
 An item's place on the board.
-_Avoid_: entry, task
+_Avoid_: entry
 
 **Logbook**:
 The append-only chronicle of work started, noted and finished across repositories.
@@ -63,7 +76,21 @@ _Avoid_: journal, diary, changelog
 The run that takes one item from the board to a change proven by the gate.
 _Avoid_: pipeline, autopilot
 
+**Story loop**:
+The closed loop as it runs for one story: a task loop for each task, the final review, the gate,
+the delivery.
+_Avoid_: outer loop, big loop
+
+**Task loop**:
+The part of a story loop that builds one task: tester, implementer, reviewer.
+_Avoid_: inner loop, small loop
+
 **Gate**:
 The check whose success decides that a change is green: one command, or the CI where
 the checks cannot run locally.
 _Avoid_: CI, check, test run
+
+**Task gate**:
+A faster command a repository can name for its task loops. It gives feedback; only the gate
+decides about a delivery.
+_Avoid_: quick gate, unit gate
