@@ -30,9 +30,10 @@ remote and what it is. The local checkout is `~/dev/<org>/<repo>`, after the rem
   rules.
 - **A skill that needs an issue tracker** (such as `to-spec`, `to-tickets` or `grill-with-docs`)
   uses the one of the target repository: read its `docs/agents/issue-tracker.md` before the
-  skill's first step, and write items, glossary and ADRs there, never into the Kasten. The
-  target is the repository of the item ID, or the one the author names; ask when neither is
-  given. When the repository has no such file, say so instead of running a setup in the Kasten.
+  skill's first step, and write items, glossary and ADRs there, never into the Kasten unless
+  the item is about the Kasten itself. The target is the repository of the item ID, or the one
+  the author names; ask when neither is given. When the repository has no such file, say so
+  instead of running a setup in the Kasten.
 
 ## Your Roles
 
