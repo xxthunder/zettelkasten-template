@@ -3,6 +3,7 @@
     "example-skills@anthropic-agent-skills": false,
     "xxthunder-dev-skills@xxthunder-agentic-skills": true,
     "superpowers@claude-plugins-official": true,
+    "mattpocock-skills@claude-plugins-official": true,
     "code-review@claude-plugins-official": false,
     "context7@claude-plugins-official": false,
     "skill-creator@claude-plugins-official": true,
