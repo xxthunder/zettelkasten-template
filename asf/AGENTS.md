@@ -302,7 +302,8 @@ and nothing else about this repository; keep it complete.
   `git diff <tip-before-the-fold> HEAD` is empty. Stop only when it cannot be made empty.
 - **Code built outside the loop**: it gets one reviewer round over the whole branch, against
   the rubric and the repository's rules, and the ADRs it needs, before the author runs the
-  UAT.
+  UAT. When that round has a critical or important finding, a reviewer reads the fixes once
+  more, and what they touch. The findings of both rounds go into a review log.
 - **Evidence package**: the body of the pull request, or a section of the item where there
   is none. Write it for a reader who did not follow the loop: what changes, how it was
   tested, what is left.

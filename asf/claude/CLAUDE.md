@@ -114,6 +114,10 @@ Kasten. A fact that a written rule or an item already states is not written agai
   symptom.
 - **The author is the Product Owner** of every repository. When a request goes against an
   item's scope, say so in one line, record the exception as a Scope Decision, and carry on.
+- **Code goes through the loop**: when the author asks to tackle, build or implement an item
+  with acceptance criteria that changes code, start the skill `closed-loop` and say so in one
+  line. Build it by hand only when the author says so, and name that decision in the evidence
+  package. A pull alone starts nothing.
 - **An item closes when the change works.** A criterion that waits weeks for monitoring is
   struck; a regression becomes a new item.
 - **Name an item by its ID and its title**, read fresh from the item — the author does not
