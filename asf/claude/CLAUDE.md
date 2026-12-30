@@ -122,6 +122,10 @@ Kasten. A fact that a written rule or an item already states is not written agai
   a CI run, a repository, a file or a note. Write it as a Markdown link to its target: in
   chat, pull requests, review logs, backlog items and notes. Write plain text only where no
   address exists. Commit messages and the address of a log line keep the bare ID.
+- **A backlog item lists its external sources**: link an outside source (a report, a vendor, a
+  forum post, a tool) where the text mentions it, and say in a few words who or what it is. List
+  all of them once more under `## References`, the last section of the item, after `Evidence`:
+  the link, the publisher, and what the item takes from it.
 - **Facts come from a source.** When coordinates, prices, dates or device details sit behind a
   login, ask the author for them; a value that cannot be checked stays open and marked so.
 - **Ambiguous feedback gets one question**: when a verdict on a numbered list contradicts
