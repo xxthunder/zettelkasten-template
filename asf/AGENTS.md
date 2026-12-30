@@ -284,11 +284,13 @@ and nothing else about this repository; keep it complete.
      fold finds its targets by commit IDs, and a rebase changes them.
   2. Resolve a conflict yourself, so that both sides keep their meaning. A conflict that
      raises a question of scope is a stop.
-  3. Run the gate. A red gate is a red gate like any other, with the same count of fix rounds.
-     A fix commit names the unit's commit as it is after the rebase. Check the fix against the
-     tester's ranges as recorded: they stay valid after the fold and the rebase. Fold again
-     after the fix.
-  4. Commit the evidence package, or update it when it is there. Run the gate again.
+  3. Commit the evidence package, or update it when it is there. Write the gate of step 4 into
+     *Tests* as green: the commit is pushed only when that is true. Leave out what only the
+     output of that run can tell, such as the number of tests.
+  4. Run the gate, once, on exactly this commit. A red gate is a red gate like any other, with
+     the same count of fix rounds. A fix commit names the unit's commit as it is after the
+     rebase. Check the fix against the tester's ranges as recorded: they stay valid after the
+     fold and the rebase. Fold again after the fix, and continue at step 3.
   5. On green, push the head of the branch to the default branch, without force. Do not push
      the feature branch. When the push is rejected because the default branch moved, fetch,
      rebase again and continue at step 2. When it is refused for any other reason, stop: keep
