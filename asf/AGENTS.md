@@ -326,7 +326,8 @@ and nothing else about this repository; keep it complete.
   - **Your steps**: what only the author can do, as exact commands, in this order when there
     is a pull request: the UAT on the pull request's branch when the loop did not run it (a
     run against real hosts or the author's own machine), then the merge once the UAT holds,
-    then closing the item. Put results into *Tests*, not here.
+    then closing the item. Say for each step what it does and what it proves. Put results
+    into *Tests*, not here.
   - **Open**: what is not done, each with its follow-up item.
 - **Review log**: the findings of each review round and how each was resolved, the number of
   rounds, each dispute and how it ended, each ruling made on the author's behalf, and the
